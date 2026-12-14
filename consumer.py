@@ -11,6 +11,7 @@ consumer = KafkaConsumer(
     bootstrap_servers=BOOTSTRAP_SERVERS,
     group_id="ai-agent-group",
     auto_offset_reset="earliest",
+    enable_auto_commit=False,
     value_deserializer=lambda m: json.loads(m.decode("utf-8")),
 )
 
@@ -24,7 +25,7 @@ print(f"🚀 Python AI 引擎已启动，监听 [{TASK_TOPIC}] -> 回传 [{RESUL
 for message in consumer:
     task = message.value
     msg_id = task.get("messageId", "UNKNOWN")
-    print(f"\n📩 收到任务: {msg_id}")
+    print(f"\n📩 收到任务: {msg_id} | Partition: {message.partition},Offset={message.offset}")
 
     # 1. LangGraph 决策与文案生成
     result = agent_app.invoke({
@@ -45,3 +46,5 @@ for message in consumer:
     producer.send(RESULT_TOPIC, value=dispatch_payload)
     producer.flush()
     print(f"   📤 已回传至 Kafka [{RESULT_TOPIC}] -> 渠道: {result['channel']}")
+    consumer.commit()
+    print(f"   ✅ 已手动提交 Offset={message.offset}")
