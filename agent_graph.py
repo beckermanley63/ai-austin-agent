@@ -19,9 +19,9 @@ def _call_llm_or_fallback(prompt: str,fallback: str)->str:
         return fallback
     try:
         llm=ChatOpenAI(
-            model="deepseek-flash",
-            api_key="sk-6ba723e69aab4199932f9dd46d7726bc",
-            base_url="https://api.deepseek.com",
+            model="",
+            api_key="",
+            base_url="",
             timeout=5.0,
         )
         return llm.invoke(prompt).content.strip()
